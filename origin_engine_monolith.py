@@ -894,7 +894,9 @@ def test_phase_shift(outputs: List[Dict]) -> TestResult:
     if not fired_indices:
         return TestResult("Phase-Shift", 1.0, {"note": "no phase fired; increase cycles or tune κ/λ/C*"})
     k = fired_indices[0]
-    pre_payloads = [outputs[i]["payload"] for i in range(0, max(1,k))]
+    # The firing cycle emits with the old grammar before advancing the phase.
+    # Its payload belongs in the pre-transition sample at every firing index.
+    pre_payloads = [outputs[i]["payload"] for i in range(k + 1)]
     post_payloads = [outputs[i]["payload"] for i in range(k+1, len(outputs))]
 
     def avg_div(a_list, b_list):
