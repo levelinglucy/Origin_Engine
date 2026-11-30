@@ -1,5 +1,11 @@
 # Origin Engine — developer notes
 
+## Phase-shift sample boundary (2026-11-30)
+
+**Goal:** [Draft PR #32](https://github.com/levelinglucy/Origin_Engine/pull/32) includes the first firing emission in the pre-transition divergence sample. **Integration:** review candidate only. **Validation:** [test-only CI](https://github.com/levelinglucy/Origin_Engine/actions/runs/46334939375) found two failures in 77 tests on each Python 3.11/3.12: the synthetic divergence was 0 rather than 0.5 and the real seeded transition omitted one old-grammar distance pair. The two boundary controls passed. Exact candidate validation belongs in the PR. **Release:** Unreleased.
+
+**Decision:** Ψ builds the payload before updating the phase; the firing record's grammar, target and alphabet are already the pre-transition reference. Include indices 0 through k inclusive (k is the first firing index), and keep post indices k+1 onward. Unlike excluding the firing record consistently, this retains all observed old-grammar samples and preserves first-cycle firing behavior. This changes only the cross-divergence input set and potentially the reported score, not generated outputs or seeded draws. A final-cycle fire still has no post sample; other score conventions remain unchanged. The additional comparisons cost one post-sample row; the streaming sum still avoids quadratic temporary storage. Prior metric values may differ; no device or scientific validity claim. **Next:** Verify the candidate matrix and review integration under existing repository policy.
+
 ## Dependency-proxy threshold guard (2026-11-28)
 
 **Goal:** [Draft PR #31](https://github.com/levelinglucy/Origin_Engine/pull/31) makes the direct dependency-proxy API reject arbitrarily large positive and negative integer targets with its existing ValueError instead of a float-conversion OverflowError. **Integration:** review candidate only. **Validation:** [test-only red run](https://github.com/levelinglucy/Origin_Engine/actions/runs/46125519165) reproduced both error subcases on each CPython 3.11/3.12; 73 tests discovered per version, remaining tests passed. Candidate validation belongs to the PR. **Release:** Unreleased.
