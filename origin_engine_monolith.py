@@ -978,7 +978,7 @@ def main():
     # Read everything before constructing the engine or generating any output.
     try:
         spec = load_spec(args.spec) if args.spec else OESpec(**DEFAULT_SPEC)
-    except (OSError, UnicodeError, ValueError) as exc:
+    except (OSError, UnicodeError, ValueError, RecursionError) as exc:
         ap.error(f"--spec could not be loaded: {exc}")
     errs = validate_pipeline(spec)
     if errs:
@@ -987,7 +987,7 @@ def main():
 
     try:
         prompts = read_jsonl(args.prompts) if args.prompts else DEFAULT_PROMPTS
-    except (OSError, UnicodeError, ValueError) as exc:
+    except (OSError, UnicodeError, ValueError, RecursionError) as exc:
         ap.error(f"--prompts could not be loaded: {exc}")
 
     eng = OriginEngine(d_min=args.dmin, seed=args.seed)
