@@ -1,5 +1,11 @@
 # Origin Engine — developer notes
 
+## Pipeline mismatch diagnostics (2026-12-20)
+
+**Goal:** Keep invalid pipeline strings on the existing exit-2 diagnostic path with strict UTF-8 output, without introducing additional diagnostic lines or raw control characters. **Integration:** review candidate only, separate from PR #33 decoder exhaustion and PR #32 phase scoring. **Validation:** isolated CPython 3.13.5 formatter/JSON/strict UTF-8 probe: 71 control/Unicode characters and 8 unchanged controls; full CLI subprocess regression added, hosted results not yet verified. **Release:** Unreleased.
+
+**Decision:** Format the received value with `!r` rather than raw string interpolation. Python's [JSON decoder](https://docs.python.org/3.11/library/json.html#character-encodings) accepts escaped unpaired surrogates. This preserves normal built-in list/dict/scalar representations, with intentional quoting of malformed strings. It does not impose input-size limits, solve deep container representation exhaustion, or guarantee non-UTF-8 terminal support. No change to acceptance or engine logic. **Next:** Verify the candidate's hosted matrix, then review and resolve any documentation overlap with the separate candidates before integration.
+
 ## Dependency-proxy threshold guard (2026-11-28)
 
 **Goal:** [Draft PR #31](https://github.com/levelinglucy/Origin_Engine/pull/31) makes the direct dependency-proxy API reject arbitrarily large positive and negative integer targets with its existing ValueError instead of a float-conversion OverflowError. **Integration:** review candidate only. **Validation:** [test-only red run](https://github.com/levelinglucy/Origin_Engine/actions/runs/46125519165) reproduced both error subcases on each CPython 3.11/3.12; 73 tests discovered per version, remaining tests passed. Candidate validation belongs to the PR. **Release:** Unreleased.

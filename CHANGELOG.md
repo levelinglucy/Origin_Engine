@@ -1,5 +1,9 @@
 # Origin Engine changelog
 
+## Unreleased — pipeline mismatch diagnostics (2026-12-20)
+
+- Quote malformed pipeline strings in validation messages so escaped surrogates and control characters do not corrupt strict UTF-8 output. Preserve pipeline acceptance, ordinary list diagnostics and generation.
+
 ## Unreleased — dependency-proxy threshold validation (2026-11-28)
 
 - Reject overflow-sized integer epsilon targets through the existing ValueError contract by checking the allowed interval before float conversion. Valid thresholds, default scores and generation are unchanged. See [PR #31](https://github.com/levelinglucy/Origin_Engine/pull/31) for validation.
