@@ -137,7 +137,7 @@ def validate_pipeline(spec: OESpec) -> List[str]:
     expected = ["P","S","U","Σ","C","Ψ"]
     errs = []
     if spec and spec.pipeline != expected:
-        errs.append(f"Pipeline mismatch: {spec.pipeline} != {expected}")
+        errs.append(f"Pipeline mismatch: {spec.pipeline!r} != {expected}")
     return errs
 
 def read_jsonl(path: str) -> List[Dict]:
