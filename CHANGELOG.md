@@ -1,5 +1,9 @@
 # Origin Engine changelog
 
+## Unreleased — external JSON decoder depth diagnostics (2026-12-20)
+
+- Report decoder recursion exhaustion for either external CLI input as an option-specific usage error (exit 2), before generation; retain direct-loader behavior and valid input semantics. No new parser depth or size limit.
+
 ## Unreleased — dependency-proxy threshold validation (2026-11-28)
 
 - Reject overflow-sized integer epsilon targets through the existing ValueError contract by checking the allowed interval before float conversion. Valid thresholds, default scores and generation are unchanged. See [PR #31](https://github.com/levelinglucy/Origin_Engine/pull/31) for validation.
