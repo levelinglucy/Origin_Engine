@@ -1,5 +1,13 @@
 # Origin Engine — developer notes
 
+## External JSON decoder depth exhaustion (2026-12-20)
+
+**Goal:** Keep the existing option-specific CLI usage-error contract when a decoder reaches its recursion limit in either external input loader. **Integration:** review candidate only; the phase-boundary candidate remains separate. **Validation:** native CPython 3.13.5 reduced argparse/JSON harness, 12 paired panels (24 subprocesses), with four real deeply nested input failures converted from exit 1/traceback to exit 2/no traceback; normal, malformed, duplicate-key and nonstandard-constant controls retained. Full project regression and hosted exact-head results remain outstanding. **Release:** Unreleased.
+
+**Decision:** Catch only the additional `RecursionError` at the two existing CLI load boundaries. No new fixed nesting cap, no increase of interpreter recursion limits, no catch of arbitrary runtime errors, no direct-loader API or generation change. The [Python JSON implementation limitations](https://docs.python.org/3.13/library/json.html#implementation-limitations) depend on the interpreter; the regression injects the exception to avoid a version-specific depth threshold. This is diagnostic handling, not a resource-exhaustion defense.
+
+**Next:** Inspect exact test-first red and candidate test results; review current branch gates before integration. Actual device behavior remains untested.
+
 ## Dependency-proxy threshold guard (2026-11-28)
 
 **Goal:** [Draft PR #31](https://github.com/levelinglucy/Origin_Engine/pull/31) makes the direct dependency-proxy API reject arbitrarily large positive and negative integer targets with its existing ValueError instead of a float-conversion OverflowError. **Integration:** review candidate only. **Validation:** [test-only red run](https://github.com/levelinglucy/Origin_Engine/actions/runs/46125519165) reproduced both error subcases on each CPython 3.11/3.12; 73 tests discovered per version, remaining tests passed. Candidate validation belongs to the PR. **Release:** Unreleased.
