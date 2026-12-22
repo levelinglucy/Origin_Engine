@@ -1,5 +1,10 @@
 # Origin Engine changelog
 
+## Unreleased — graph-export UTC clock compatibility (2026-12-22)
+
+- Use a timezone-aware UTC clock in the current graph exporter without changing UTC-second filename spelling or collision handling. Keep the historical exporter unchanged.
+
+
 ## Unreleased — dependency-proxy threshold validation (2026-11-28)
 
 - Reject overflow-sized integer epsilon targets through the existing ValueError contract by checking the allowed interval before float conversion. Valid thresholds, default scores and generation are unchanged. See [PR #31](https://github.com/levelinglucy/Origin_Engine/pull/31) for validation.
