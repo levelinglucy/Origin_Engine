@@ -334,7 +334,7 @@ def _dump_graph_file(graph_obj: dict, phase_level: int, ident: str, fmt: str) ->
     else:
         raise ValueError(f"Unsupported graph format: {fmt}")
 
-    ts = datetime.datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+    ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     ident_short = ident[:8]
     outdir = os.path.join(os.getcwd(), "oe_graphs")
     os.makedirs(outdir, exist_ok=True)
