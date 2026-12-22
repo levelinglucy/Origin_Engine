@@ -37,6 +37,18 @@ class FrozenDateTime(datetime.datetime):
         return cls(2026, 11, 6, 9, 0, 0)
 
 
+class FrozenCurrentDateTime(datetime.datetime):
+    @classmethod
+    def now(cls, tz=None):
+        if tz is not datetime.timezone.utc:
+            raise AssertionError("Current graph export must request UTC explicitly")
+        return cls(2026, 11, 6, 9, 0, 0, tzinfo=tz)
+
+    @classmethod
+    def utcnow(cls):
+        raise AssertionError("Current graph export must not call deprecated utcnow")
+
+
 def sample(label):
     return {
         "nodes": [{"id": 0, "label": label}, {"id": 1, "label": "Unicode Ω🦊"}],
@@ -57,7 +69,7 @@ class GraphExportIntegrity(unittest.TestCase):
     def test_repeated_exports_preserve_all_json_graphs(self):
         with tempfile.TemporaryDirectory() as temp:
             with patch.object(current.os, "getcwd", return_value=temp):
-                with patch.object(current.datetime, "datetime", FrozenDateTime):
+                with patch.object(current.datetime, "datetime", FrozenCurrentDateTime):
                     paths = [current._dump_graph_file(sample(str(i)), 4, "same-ident", "json")
                              for i in range(3)]
             self.assertEqual(len(set(paths)), 3)
@@ -77,7 +89,7 @@ class GraphExportIntegrity(unittest.TestCase):
         originals = [sample('A&B <C> "quoted"'), sample("Ω🦊 > & <")]
         with tempfile.TemporaryDirectory() as temp:
             with patch.object(current.os, "getcwd", return_value=temp):
-                with patch.object(current.datetime, "datetime", FrozenDateTime):
+                with patch.object(current.datetime, "datetime", FrozenCurrentDateTime):
                     paths = [current._dump_graph_file(g, 4, "same-ident", "graphml")
                              for g in originals]
             self.assertNotEqual(*paths)
@@ -125,7 +137,7 @@ class GraphExportIntegrity(unittest.TestCase):
         # A failed hard-link publication must leave prior exports intact.
         with tempfile.TemporaryDirectory() as temp:
             with patch.object(current.os, "getcwd", return_value=temp):
-                with patch.object(current.datetime, "datetime", FrozenDateTime):
+                with patch.object(current.datetime, "datetime", FrozenCurrentDateTime):
                     first = current._dump_graph_file(sample("first"), 4, "same-ident", "json")
                     with patch.object(current.os, "link",
                                       side_effect=OSError("simulated publication failure")):

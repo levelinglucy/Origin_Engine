@@ -1,5 +1,12 @@
 # Origin Engine — developer notes
 
+## Graph-export UTC clock compatibility (2026-12-22)
+
+**Goal:** Replace the current exporter's deprecated `datetime.utcnow()` call with `datetime.now(datetime.timezone.utc)`. Preserve the existing UTC-second filename format, collision suffixes, serialized payloads and historical monolith. Python deprecated `utcnow()` in 3.12 ([datetime reference](https://docs.python.org/3.12/library/datetime.html#datetime.datetime.utcnow)); existing hosted tests emitted the warning (PR #35). The historical fixture remains separate from the strict current fixture, which refuses both naive `now()` and `utcnow()`.
+
+**Integration:** isolated candidate, not merged. **Validation:** test-first commit changes the three existing frozen-current export test contexts; exact hosted red/green results and limitations belong in the PR. **Release:** Unreleased. **Next:** Verify both Python matrices and independently review the candidate; reconcile documentation with pending #32–34 before any integration. Historical-source warnings, device compatibility and filesystem durability are outside scope.
+
+
 ## Dependency-proxy threshold guard (2026-11-28)
 
 **Goal:** [Draft PR #31](https://github.com/levelinglucy/Origin_Engine/pull/31) makes the direct dependency-proxy API reject arbitrarily large positive and negative integer targets with its existing ValueError instead of a float-conversion OverflowError. **Integration:** review candidate only. **Validation:** [test-only red run](https://github.com/levelinglucy/Origin_Engine/actions/runs/46125519165) reproduced both error subcases on each CPython 3.11/3.12; 73 tests discovered per version, remaining tests passed. Candidate validation belongs to the PR. **Release:** Unreleased.
